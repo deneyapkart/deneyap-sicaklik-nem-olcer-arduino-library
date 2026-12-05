@@ -2,51 +2,46 @@
 *****************************************************************************
 @file         Deneyap_SicaklikNemOlcer.h
 @mainpage     Deneyap Temperature&Humidity SHTC3 Arduino library header file
-@version      v1.0.0
-@date         June 27, 2022
-@brief        This file contains all function prototypes and macros
-              for Deneyap Temperature&Humidity SHTC3 Arduino library
+@version      v2.0.1 (Stable)
+@date         July 25, 2025
+@brief        This file contains all function prototypes and macros for the
+              final, stable Deneyap Temperature&Humidity SHTC3 Arduino library.
 *****************************************************************************
 */
 
-#ifndef __Deneyap_SicaklikNemOlcer_H
-#define __Deneyap_SicaklikNemOlcer_H
+#ifndef _DENEYAP_SICAKLIK_NEM_OLCER_H_
+#define _DENEYAP_SICAKLIK_NEM_OLCER_H_
 
-#include <Wire.h>
 #include <Arduino.h>
+#include <Wire.h>
 
-//The default I2C address for the SHTC3 is 0x70
-#define SHTC3_ADDR                                 0x70
+#define SHTC3_ADDR 0x70
 
-#define SHTC3_CMD_WAKE                             0x3517
-#define SHTC3_CMD_SLEEP                            0xB098
-#define SHTC3_CMD_SFT_RST                          0x805D
-#define SHTC3_CMD_READ_ID                          0xEFC8 
-
-#define SHTC3_CMD_CSE_RHF_NPM                      0x5C24  /* Clock stretching, RH first, Normal power mode */
-#define SHTC3_CMD_CSE_RHF_LPM                      0x44DE  /* Clock stretching, RH first, Low power mode */
-#define SHTC3_CMD_CSE_TF_NPM                       0x7CA2  /* Clock stretching, T first, Normal power mode */
-#define SHTC3_CMD_CSE_TF_LPM                       0x6458  /* Clock stretching, T first, Low power mode */
-#define SHTC3_CMD_CSD_RHF_NPM                      0x58E0  /* Polling, RH first, Normal power mode */
-#define SHTC3_CMD_CSD_RHF_LPM                      0x401A  /* Polling, RH first, Low power mode */
-#define SHTC3_CMD_CSD_TF_NPM                       0x7866  /* Polling, T first, Normal power mode */
-#define SHTC3_CMD_CSD_TF_LPM                       0x609C  /* Polling, T first, Low power mode */
-
-// Higher level class inherited from core class includes begin() method
-// and data manipulation functions
-class TempHum { 
+class TempHum {
   public:
-    bool begin(uint8_t address, TwoWire &wirePort = Wire); 
+    // Constructor
+    TempHum();
+
+    // Ana başlatma fonksiyonu
+    bool begin(uint8_t address = SHTC3_ADDR, TwoWire &wirePort = Wire);
+    
+    bool read(float &temperature, float &humidity);
     float getTempValue(void);
     float getHumValue(void);
+    
     uint16_t getReadID(void);
     void sleep(void);
-    void wakeup(void);    
+    void wakeup(void);
     void reset(void);                            
   
   private:
     uint8_t _address;
-    void sendCommand(uint16_t cmd);   
-    void readCommand(uint16_t cmd, uint8_t *pdata, uint8_t size);
+    TwoWire* _wire;
+    
+    // Tüm alt seviye I2C komutlarını gönderen özel fonksiyon
+    void _sendCommand(uint16_t cmd);
+    
+    bool _performMeasurement(float &temperature, float &humidity);
 };
-#endif // End of __Deneyap_SicaklikNemOlcer_H definition check
+
+#endif // End of header file
